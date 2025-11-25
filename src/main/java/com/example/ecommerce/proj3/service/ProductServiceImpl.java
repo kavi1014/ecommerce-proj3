@@ -1,0 +1,59 @@
+package com.example.ecommerce.proj3.service;
+
+import com.example.ecommerce.proj3.model.Product;
+import com.example.ecommerce.proj3.repository.ProductRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class ProductServiceImpl implements ProductService {
+
+    private final ProductRepository productRepository;
+
+    @Override
+    public List<Product> listAllActive() {
+    return productRepository.findByActiveTrue();
+}
+
+
+    @Override
+    public Optional<Product> get(Long id) {
+        return productRepository.findById(id);
+    }
+
+    @Override
+    public Product getById(Long id) {
+        return productRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public Product save(Product product) {
+        return productRepository.save(product);
+    }
+
+    @Override
+    public void delete(Long id) {
+       Product product = productRepository.findById(id).orElse(null);
+    if(product != null){
+        product.setActive(false);  
+        productRepository.save(product);
+    }
+}
+
+    @Override
+    public long count() {
+        return productRepository.count();
+    }
+
+    @Override
+    public List<Product> searchByNameOrCategory(String keyword) {
+        return productRepository
+                .findByNameContainingIgnoreCaseOrCategoryContainingIgnoreCase(keyword, keyword);
+    }
+}
+
+

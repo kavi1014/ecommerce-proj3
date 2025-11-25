@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="https://www.thymeleaf.org/extras/spring-security6"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <title>ShoppingZone</title> <!-- 🔥 Title Updated -->
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- ⭐ Custom Styles -->
+    <style>
+      body {
+        background: #f2f6ff;
+        font-family: "Poppins", sans-serif;
+      }
+
+      .navbar {
+        background: linear-gradient(90deg, #003566, #0077b6);
+      }
+
+      .navbar-brand {
+        font-size: 26px;
+        color: #f8f9fa !important;
+      }
+
+      .navbar .nav-link {
+        font-size: 17px;
+      }
+
+      h1 {
+        color: #003566;
+      }
+
+      .card {
+        transition: 0.3s;
+        border-radius: 10px;
+      }
+
+      .card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.25);
+      }
+
+      .btn-theme {
+        background: linear-gradient(90deg, #0077b6, #00b4d8);
+        color: white;
+        border: none;
+      }
+
+      .btn-theme:hover {
+        opacity: 0.85;
+        color: white;
+      }
+
+      footer {
+        background: #003566;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="/">ShoppingZone</a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarContent"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link active text-white" href="/">Home</a>
+            </li>
+
+            <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+              <a class="nav-link text-white" href="/admin/dashboard">Admin Dashboard</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link text-white" href="/cart">Cart</a>
+            </li>
+          </ul>
+
+          <form class="d-flex ms-3" method="get" action="/search">
+            <input
+              class="form-control me-2"
+              style="width: 350px"
+              type="search"
+              name="keyword"
+              placeholder="Search products..."
+              th:value="${keyword}"
+            />
+            <button class="btn btn-light fw-bold" type="submit">Search</button>
+          </form>
+
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item" sec:authorize="isAnonymous()">
+              <a class="btn btn-light px-3 fw-semibold" href="/login">Login</a>
+            </li>
+
+            <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+              <a
+                class="nav-link dropdown-toggle text-white"
+                data-bs-toggle="dropdown"
+              >
+                <span sec:authentication="name"></span>
+                (<span sec:authentication="principal.authorities[0].authority"></span>)
+              </a>
+
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="/orders">My Orders</a></li>
+                <li><hr class="dropdown-divider" /></li>
+
+                <li>
+                  <form method="post" action="/logout" class="m-0">
+                    <button class="dropdown-item text-danger">Logout</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <div class="container my-4 text-center">
+      <h1 class="fw-bold">🔥 Trending Products</h1>
+      <p class="text-muted">Discover premium items at best prices</p>
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <div class="container mt-4">
+      <div class="row g-4">
+        <th:block th:each="p : ${products}">
+          <th:block th:if="${p != null}">
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+              <div class="card p-3 shadow-sm h-100">
+                <img
+                  th:src="${p.imageUrl}"
+                  class="card-img-top"
+                  style="height: 210px; object-fit: cover; border-radius: 8px"
+                  alt="product"
+                />
+
+                <div class="card-body">
+                  <h5 class="card-title fw-bold" th:text="${p.name}"></h5>
+                  <p class="text-muted mb-0" th:text="${p.category}"></p>
+
+                  <h4 class="text-success mt-2">
+                    ₹ <span th:text="${p.price}"></span>
+                  </h4>
+
+                  <a
+                    th:href="@{'/product/' + ${p.id}}"
+                    class="btn btn-outline-primary w-100 mb-2"
+                  >
+                    View Details
+                  </a>
+
+                  <div class="input-group">
+                    <input
+                      type="number"
+                      min="1"
+                      value="1"
+                      th:id="'qty-' + ${p.id}"
+                      class="form-control"
+                    />
+                    <button
+                      class="btn btn-theme"
+                      th:attr="onclick=|addToCart(${p.id})|"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </th:block>
+        </th:block>
+      </div>
+    </div>
+
+    <footer class="text-white text-center py-3 mt-5">
+      <p class="m-0">© 2025 ShoppingZone — All Rights Reserved</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      function addToCart(productId) {
+        let qtyInput = document.getElementById("qty-" + productId);
+        let qty = qtyInput?.value ?? 1;
+
+        fetch(`/api/cart/add?productId=${productId}&qty=${qty}`, {
+          method: "POST",
+        }).then((r) => {
+          alert(r.ok ? "Added to cart 🎉" : "Failed");
+        });
+      }
+    </script>
+  </body>
+</html>
